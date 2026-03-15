@@ -1,0 +1,79 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test-server:
+    name: Server - Lint & Test
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server dependencies
+        working-directory: ./server
+        run: npm ci
+
+      - name: Run server tests
+        working-directory: ./server
+        run: npm test
+        env:
+          MONGODB_URL: mongodb://localhost:27017/academyx-test
+          JWT_SECRET: test-jwt-secret
+          PORT: 4000
+          CORS_ORIGIN: http://localhost:3000
+          FRONTEND_URL: http://localhost:3000
+          FOLDER_NAME: test
+          MAIL_HOST: smtp.gmail.com
+          MAIL_USER: test@test.com
+          MAIL_PASS: test
+
+  lint-and-test-client:
+    name: Client - Lint & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+
+      - name: Install client dependencies
+        run: npm ci
+
+      - name: Build client
+        run: npm run build
+        env:
+          REACT_APP_BASE_URL: http://localhost:4000/api/v1
+          CI: false
+
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: [lint-and-test-server, lint-and-test-client]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t academyx:${{ github.sha }} .

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 40">
+  <defs>
+    <linearGradient id="gradDark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#06B6D4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3B82F6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <text x="0" y="30" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" fill="url(#gradDark)">Academy</text>
+  <text x="128" y="30" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" fill="#E65100">X</text>
+</svg>
